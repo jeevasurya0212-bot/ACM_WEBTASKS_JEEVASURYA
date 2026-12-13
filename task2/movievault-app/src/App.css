@@ -1,0 +1,216 @@
+/* GENERAL PAGE */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #0b0b14;
+  color: #f5f5f5;
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+}
+
+/* MAIN CONTAINER */
+.container {
+  width: 90%;
+  max-width: 1100px;
+  margin: auto;
+  padding: 40px 0;
+}
+
+/* HEADER */
+.header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.header h1 {
+  color: #a78bfa;
+  font-size: 42px;
+  letter-spacing: 4px;
+  margin-bottom: 12px;
+}
+
+.header p {
+  color: #aaa;
+  font-size: 16px;
+}
+
+/* MOVIE FORM */
+.movie-form {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 25px;
+}
+
+.movie-form input {
+  flex: 1;
+  padding: 15px;
+  border: 1px solid #33334d;
+  border-radius: 8px;
+  background: #181827;
+  color: white;
+  font-size: 15px;
+  outline: none;
+}
+
+.movie-form input:focus {
+  border-color: #a78bfa;
+}
+
+.movie-form button {
+  padding: 15px 25px;
+  border: none;
+  border-radius: 8px;
+  background: #a78bfa;
+  color: #0b0b14;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.movie-form button:hover {
+  background: #c4b5fd;
+  transform: translateY(-2px);
+}
+
+/* SEARCH */
+.search-section {
+  margin-bottom: 35px;
+}
+
+.search-section input {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #33334d;
+  border-radius: 8px;
+  background: #181827;
+  color: white;
+  font-size: 15px;
+  outline: none;
+}
+
+.search-section input:focus {
+  border-color: #a78bfa;
+}
+
+/* MOVIE LIST */
+.movie-list h2 {
+  color: #facc15;
+  margin-bottom: 22px;
+  font-size: 25px;
+}
+
+.movie-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 20px;
+}
+
+/* MOVIE CARD */
+.movie-card {
+  background: #181827;
+  border: 1px solid #292940;
+  border-radius: 12px;
+  padding: 25px;
+  transition: 0.3s;
+}
+
+.movie-card:hover {
+  transform: translateY(-5px);
+  border-color: #a78bfa;
+  box-shadow: 0 8px 25px rgba(167, 139, 250, 0.12);
+}
+
+.movie-card h3 {
+  color: #facc15;
+  font-size: 20px;
+  margin-bottom: 12px;
+}
+
+.movie-card p {
+  color: #aaa;
+  font-size: 14px;
+  margin-bottom: 22px;
+}
+
+/* CARD BUTTONS */
+.movie-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.movie-actions button {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  border-radius: 6px;
+  background: #a78bfa;
+  color: #0b0b14;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.movie-actions button:hover {
+  opacity: 0.8;
+}
+
+.movie-actions .delete-btn {
+  background: #ef4444;
+  color: white;
+}
+
+/* NOTIFICATIONS */
+.notification {
+  padding: 13px;
+  margin-bottom: 20px;
+  border-radius: 8px;
+  text-align: center;
+  font-weight: bold;
+}
+
+.notification.success {
+  background: #123d2b;
+  color: #86efac;
+}
+
+.notification.error {
+  background: #451a1a;
+  color: #fca5a5;
+}
+
+/* EMPTY WATCHLIST */
+.empty-message {
+  color: #999;
+  text-align: center;
+  padding: 35px;
+  background: #181827;
+  border-radius: 10px;
+}
+
+/* MOBILE RESPONSIVENESS */
+@media (max-width: 600px) {
+  .container {
+    width: 92%;
+    padding: 25px 0;
+  }
+
+  .header h1 {
+    font-size: 32px;
+  }
+
+  .movie-form {
+    flex-direction: column;
+  }
+
+  .movie-form button {
+    width: 100%;
+  }
+
+  .movie-grid {
+    grid-template-columns: 1fr;
+  }
+}
