@@ -6,7 +6,7 @@ import MovieForm from "./components/MovieForm";
 import MovieList from "./components/MovieList";
 import Notification from "./components/Notification";
 
-const API_URL = "http://localhost:5000/movies";
+const API_URL = "https://movievault-backend-haku.onrender.com/movies";
 
 function App() {
   const [movie, setMovie] = useState("");
