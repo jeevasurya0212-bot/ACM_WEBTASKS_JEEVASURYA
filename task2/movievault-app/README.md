@@ -47,5 +47,5 @@ FUTURE IMPROVEMENTS:
 
 1.Backend integration using Node.js and Express.
 2.Database integration for permanent movie storage.
-3.ovie posters and ratings.
+3.Movie posters and ratings.
 4.User authentication.
