@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import "./App.css";
 
 import Header from "./components/Header";
@@ -6,14 +6,17 @@ import MovieForm from "./components/MovieForm";
 import MovieList from "./components/MovieList";
 import Notification from "./components/Notification";
 
+const API_URL = "http://localhost:5000/movies";
+
 function App() {
   const [movie, setMovie] = useState("");
   const [movies, setMovies] = useState([]);
   const [search, setSearch] = useState("");
-  const [editIndex, setEditIndex] = useState(null);
+  const [editId, setEditId] = useState(null);
 
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState("");
+  const [loading, setLoading] = useState(true);
 
   // Show notification
   function showNotification(text, type) {
@@ -21,8 +24,34 @@ function App() {
     setMessageType(type);
   }
 
-  // Add or Update Movie
-  function handleSubmit(e) {
+  // GET - Load movies from database
+  async function fetchMovies() {
+    try {
+      const response = await fetch(API_URL);
+
+      if (!response.ok) {
+        throw new Error("Failed to load movies");
+      }
+
+      const data = await response.json();
+      setMovies(data);
+
+    } catch (error) {
+      console.error(error);
+      showNotification("Unable to load movies!", "error");
+
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  // Load movies when application starts
+  useEffect(() => {
+    fetchMovies();
+  }, []);
+
+  // POST or PUT - Add or update movie
+  async function handleSubmit(e) {
     e.preventDefault();
 
     if (movie.trim() === "") {
@@ -31,44 +60,75 @@ function App() {
     }
 
     if (movie.trim().length > 80) {
-      showNotification("Movie name cannot exceed 80 characters!", "error");
+      showNotification(
+        "Movie name cannot exceed 80 characters!",
+        "error"
+      );
       return;
     }
 
     const movieName = movie.trim();
 
     const duplicate = movies.some(
-      (item, index) =>
-        item.toLowerCase() === movieName.toLowerCase() &&
-        index !== editIndex
+      (item) =>
+        item.title.toLowerCase() === movieName.toLowerCase() &&
+        item.id !== editId
     );
 
     if (duplicate) {
-      showNotification("This movie is already in your watchlist!", "error");
+      showNotification(
+        "This movie is already in your watchlist!",
+        "error"
+      );
       return;
     }
 
-    if (editIndex !== null) {
-      const updatedMovies = [...movies];
-      updatedMovies[editIndex] = movieName;
+    try {
+      const isEditing = editId !== null;
 
-      setMovies(updatedMovies);
-      setEditIndex(null);
+      const response = await fetch(
+        isEditing ? `${API_URL}/${editId}` : API_URL,
+        {
+          method: isEditing ? "PUT" : "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            title: movieName,
+            genre: "",
+            status: "Planning",
+          }),
+        }
+      );
 
-      showNotification("Movie updated successfully!", "success");
-    } else {
-      setMovies([...movies, movieName]);
+      const data = await response.json();
 
-      showNotification("Movie added successfully!", "success");
+      if (!response.ok) {
+        throw new Error(data.error || "Something went wrong");
+      }
+
+      await fetchMovies();
+
+      showNotification(
+        isEditing
+          ? "Movie updated successfully!"
+          : "Movie added successfully!",
+        "success"
+      );
+
+      setMovie("");
+      setEditId(null);
+
+    } catch (error) {
+      console.error(error);
+      showNotification(error.message, "error");
     }
-
-    setMovie("");
   }
 
-  // Edit Movie
-  function editMovie(index) {
-    setMovie(movies[index]);
-    setEditIndex(index);
+  // Edit movie
+  function editMovie(selectedMovie) {
+    setMovie(selectedMovie.title);
+    setEditId(selectedMovie.id);
 
     window.scrollTo({
       top: 0,
@@ -76,30 +136,46 @@ function App() {
     });
   }
 
-  // Delete Movie
-  function deleteMovie(index) {
+  // DELETE - Remove movie
+  async function deleteMovie(selectedMovie) {
     const confirmDelete = window.confirm(
-      `Are you sure you want to delete "${movies[index]}"?`
+      `Are you sure you want to delete "${selectedMovie.title}"?`
     );
 
     if (!confirmDelete) {
       return;
     }
 
-    const updatedMovies = movies.filter(
-      (item, i) => i !== index
-    );
+    try {
+      const response = await fetch(
+        `${API_URL}/${selectedMovie.id}`,
+        {
+          method: "DELETE",
+        }
+      );
 
-    setMovies(updatedMovies);
+      const data = await response.json();
 
-    if (editIndex === index) {
-      setEditIndex(null);
-      setMovie("");
-    } else if (editIndex !== null && editIndex > index) {
-      setEditIndex(editIndex - 1);
+      if (!response.ok) {
+        throw new Error(data.error || "Failed to delete movie");
+      }
+
+      await fetchMovies();
+
+      if (editId === selectedMovie.id) {
+        setEditId(null);
+        setMovie("");
+      }
+
+      showNotification(
+        "Movie deleted successfully!",
+        "success"
+      );
+
+    } catch (error) {
+      console.error(error);
+      showNotification(error.message, "error");
     }
-
-    showNotification("Movie deleted successfully!", "success");
   }
 
   return (
@@ -116,7 +192,7 @@ function App() {
         movie={movie}
         setMovie={setMovie}
         onSubmit={handleSubmit}
-        isEditing={editIndex !== null}
+        isEditing={editId !== null}
       />
 
       {/* Search Section */}
@@ -129,12 +205,16 @@ function App() {
         />
       </div>
 
-      <MovieList
-        movies={movies}
-        search={search}
-        onEdit={editMovie}
-        onDelete={deleteMovie}
-      />
+      {loading ? (
+        <p className="empty-message">Loading movies...</p>
+      ) : (
+        <MovieList
+          movies={movies}
+          search={search}
+          onEdit={editMovie}
+          onDelete={deleteMovie}
+        />
+      )}
 
     </div>
   );

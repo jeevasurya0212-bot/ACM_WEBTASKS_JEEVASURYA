@@ -1,11 +1,10 @@
 import MovieCard from "./MovieCard";
 
 function MovieList({ movies, search, onEdit, onDelete }) {
-  const filteredMovies = movies
-    .map((movie, index) => ({ movie, index }))
-    .filter(({ movie }) =>
-      movie.toLowerCase().includes(search.toLowerCase())
-    );
+
+  const filteredMovies = movies.filter((movie) =>
+    movie.title.toLowerCase().includes(search.toLowerCase())
+  );
 
   return (
     <section className="movie-list">
@@ -22,14 +21,16 @@ function MovieList({ movies, search, onEdit, onDelete }) {
         </p>
       ) : (
         <div className="movie-grid">
-          {filteredMovies.map(({ movie, index }) => (
+
+          {filteredMovies.map((movie) => (
             <MovieCard
-              key={index}
+              key={movie.id}
               movie={movie}
-              onEdit={() => onEdit(index)}
-              onDelete={() => onDelete(index)}
+              onEdit={() => onEdit(movie)}
+              onDelete={() => onDelete(movie)}
             />
           ))}
+
         </div>
       )}
 
